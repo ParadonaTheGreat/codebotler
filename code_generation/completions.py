@@ -30,7 +30,7 @@ from tqdm import tqdm
 from typing import List, Union
 import os
 from misc.utils import write_dict_to_python_file, write_custom_to_python_file        
-from models.OpenAIChatModel import OpenAIChatModel
+
 
 def empty_completions(problems: pd.DataFrame):
     new_columns = problems.columns.tolist() + ["completion", "completion_settings"]
@@ -104,7 +104,7 @@ def completions(
             "prompt_prefix": prompt_prefix,
             "stop_sequences": stop_sequences,
         }
-        if type(model) is not OpenAIChatModel:
+        if type(model).__name__ != "OpenAIChatModel":
             completion = prompt_suffix + completion
         elif not completion.startswith(prompt_suffix.strip()):
             completion = prompt_suffix + "\n" + completion
@@ -112,4 +112,5 @@ def completions(
         write_dict_to_python_file("name", name, save_fn, write_mode="w")
         write_dict_to_python_file("prompt", prompt, save_fn, write_mode="a")
         write_dict_to_python_file("completion_settings", completion_settings, save_fn, write_mode="a")
-        write_custom_to_python_file(f'completion = """{completion}\n"""', save_fn, write_mode="a")
+        # JSON-encode so completions that themselves contain triple quotes stay loadable
+        write_dict_to_python_file("completion", completion + "\n", save_fn, write_mode="a")

@@ -62,7 +62,7 @@ def read_completions(p: Path, read_regex: str):
         program = load_module("p{}".format(idx), f)
         benchmark = {
             "name": program.name,
-            "detailed_name": python_files[idx].split(".")[0].split("/")[-1],
+            "detailed_name": Path(python_files[idx]).stem,
             "prompt": program.prompt,
             "completion": program.completion,
         }

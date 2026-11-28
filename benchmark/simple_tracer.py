@@ -111,7 +111,7 @@ robot = Robot(state)
 """
     sys.stdout.flush()
     ret = bounded_run(
-        ["python", "-c", p], timeout_seconds=simulation_timeout, max_output_size=1000000
+        [sys.executable, "-c", p], timeout_seconds=simulation_timeout, max_output_size=1000000
     )
 
     if ret.exit_code == -1:
@@ -147,14 +147,14 @@ robot = RobotExecution(state)
     for _ in range(execution_num):
         sys.stdout.flush()
         ret = bounded_run(
-            ["python", "-c", p],
+            [sys.executable, "-c", p],
             timeout_seconds=execution_timeout,
             max_output_size=1000000,
         )
         if ret.exit_code != 0:
             if ret.exit_code == -1:
                 ret = bounded_run(
-                    ["python", "-c", p],
+                    [sys.executable, "-c", p],
                     timeout_seconds=execution_timeout * 4,
                     max_output_size=1000000,
                 )

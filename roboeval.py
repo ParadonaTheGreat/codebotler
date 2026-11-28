@@ -63,7 +63,7 @@ def main():
   parser.add_argument("--evaluate-output", type=Path)
   parser.add_argument("--unzip-path", type=Path)
 
-  parser.add_argument("--model-type", choices=["openai", "openai-chat", "palm", "automodel", "hf-textgen"], default="openai-chat")
+  parser.add_argument("--model-type", choices=["openai", "openai-chat", "palm", "automodel", "hf-textgen", "ollama"], default="openai-chat")
   parser.add_argument('--model-name', type=str, help='Model name', default='gpt-4')
   parser.add_argument('--tgi-server-url', type=str, help='Text Generation Inference Client URL', default='http://127.0.0.1:8082')
   parser.add_argument('--chat-prompt-prefix', type=Path, help='Prompt prefix for GPT chat completion only', default='code_generation/openai_chat_completion_prefix.py')

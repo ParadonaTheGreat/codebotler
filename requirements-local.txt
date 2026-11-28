@@ -1,0 +1,7 @@
+# Minimal dependencies for running RoboEval with local Ollama models (no GPU / torch needed).
+# Tested with Python 3.13 on macOS (Apple M4 Pro, 24 GB) and Ollama 0.20.5.
+matplotlib>=3.8
+numpy>=1.26
+pandas>=2.2
+requests>=2.31
+tqdm>=4.66

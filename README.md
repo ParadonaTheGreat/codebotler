@@ -1,3 +1,50 @@
+# Small open-weight models on RoboEval (this fork)
+
+This fork asks **how well small open-weight LLMs (1.5B–12B, run locally on a laptop) can program a service robot, and why they fail.**
+**Read the write-up: [`docs/REPORT.md`](docs/REPORT.md)**; the presentation outline is in [`docs/PRESENTATION.md`](docs/PRESENTATION.md).
+
+| model (Ollama, Q4_K_M) | RoboEval success | typos | distractor | hints | steps |
+|---|---|---|---|---|---|
+| Gemma-3 12B | **68.8%** | 58.8 | 64.2 | 71.7 | 87.1 |
+| Qwen3-VL 8B Instruct | 54.2% | 49.6 | 48.3 | 69.6 | 75.0 |
+| Qwen2.5-Coder 7B | 51.7% | 37.5 | 39.6 | 47.9 | 65.4 |
+| Mistral 7B Instruct v0.3 | 23.5% | 16.7 | 16.7 | 38.8 | 63.7 |
+| Qwen2.5-Coder 1.5B | 21.0% | 13.8 | 6.2 | 11.2 | 33.8 |
+| Llama-3.2 3B | 10.2% | 10.4 | 3.8 | 10.0 | 14.6 |
+
+### Reproduce (no GPU, no API keys)
+
+Requirements: Python ≥ 3.10, [Ollama](https://ollama.com) ≥ 0.20, about 25 GB of disk for the models.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-local.txt
+for m in qwen2.5-coder:1.5b llama3.2:3b mistral:7b-instruct qwen2.5-coder:7b qwen3-vl:8b-instruct gemma3:12b; do ollama pull $m; done
+OLLAMA_NUM_PARALLEL=4 ollama serve &     # parallel slots roughly double throughput
+
+# one run = generate + simulate + check (resumable: existing completions are skipped)
+.venv/bin/python -m experiments.run_experiment --model qwen2.5-coder:7b --variant baseline -n 5
+# the whole study (~9 h on an M4 Pro; set MODELS="..." to choose a subset)
+experiments/run_all.sh
+# tables (results/summary.md, results/*.csv) and figures (docs/figures/*.png)
+.venv/bin/python -m experiments.analyze
+```
+
+You can check the analysis without running any model: every generated program, its prompt, its simulator traces and its verdict are committed in `results/runs/*.jsonl.gz`.
+- `python -m experiments.analyze` regenerates all tables and figures.
+- `python -m experiments.run_experiment --model <tag> --variant <v> --skip-generate` re-simulates and re-scores the stored programs.
+
+| path | what |
+|---|---|
+| `models/OllamaModel.py` | local backend (raw completion, same prompting protocol as the paper used for open models) |
+| `experiments/variants.py` | the 4 task variants: `typos`, `distractor` (harder), `hints`, `steps` (easier) |
+| `experiments/run_experiment.py` | generation + evaluation; also records which temporal checks failed |
+| `experiments/analyze.py` | success rates, bootstrap CIs, failure taxonomy, variant effects, ranking |
+| `results/summary.md`, `results/failure_examples.md` | generated results and example failing programs |
+
+Fixes to the original harness are listed in `docs/REPORT.md` §1. They are needed to run it, and none of them changes the scoring.
+
+---
+
 # CodeBotler Overview
 
 [![Build Status](https://github.com/ut-amrl/robot_commands/actions/workflows/buildTest.yml/badge.svg)](https://github.com/ut-amrl/robot_commands/actions)
