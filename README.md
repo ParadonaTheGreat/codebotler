@@ -1,7 +1,6 @@
 # Small open-weight models on RoboEval (this fork)
 
 This fork asks **how well small open-weight LLMs (1.5B–12B, run locally on a laptop) can program a service robot, and why they fail.**
-**Read the write-up: [`docs/REPORT.md`](docs/REPORT.md)**; the presentation outline is in [`docs/PRESENTATION.md`](docs/PRESENTATION.md).
 
 | model (Ollama, Q4_K_M) | RoboEval success | typos | distractor | hints | steps |
 |---|---|---|---|---|---|
@@ -41,7 +40,7 @@ You can check the analysis without running any model: every generated program, i
 | `experiments/analyze.py` | success rates, bootstrap CIs, failure taxonomy, variant effects, ranking |
 | `results/summary.md`, `results/failure_examples.md` | generated results and example failing programs |
 
-Fixes to the original harness are listed in `docs/REPORT.md` §1. They are needed to run it, and none of them changes the scoring.
+Small fixes to the original harness were needed to run it; none of them changes the scoring: model backends are imported lazily (`models/model_factory.py`), completions are saved JSON-encoded so outputs containing `"""` don't break the file (`code_generation/completions.py`), the tracer uses `sys.executable` (`benchmark/simple_tracer.py`), and result names use `Path.stem` so paths containing dots work (`misc/utils.py`).
 
 ---
 
